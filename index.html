@@ -203,6 +203,8 @@ input:disabled, select:disabled { opacity: .6; }
 .attest { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); font-size: 14px; line-height: 1.45; cursor: pointer; }
 .attest input { margin-top: 3px; width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
 .honor { margin: 0 0 18px; padding: 14px 16px; border-radius: var(--radius); border: 2px solid var(--brand); border-left-width: 8px; background: var(--warn-soft); color: var(--ink); font-size: 15px; line-height: 1.5; }
+.honor.slim { margin: 0 0 14px; padding: 10px 14px; font-size: 14px; border-left-width: 6px; }
+.honor.slim b { display: inline; margin: 0 6px 0 0; font-size: 14px; }
 .honor b { display: block; margin-bottom: 4px; color: var(--head); font-size: 17px; }
 .q:first-child { border-top: 0; }
 /* propositions no longer in contention: struck through, locked, tooltip on hover or focus */
@@ -860,6 +862,7 @@ function buildForecastView() {
       $('#sec-' + s.id).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
     } }, s.title, h('b', { id: 'chip-' + s.id, text: '0/0' }))));
   root.append(
+    h('div', { class: 'honor slim', id: 'pm-banner', role: 'note' }, h('b', { text: 'Reminder: no prediction markets!' }), 'Please don’t check Polymarket, Kalshi, Metaculus or other forecasting sites or betting odds while you forecast. It’s on the honor system, and it’s more fun that way.'),
     h('div', { class: 'card stack', id: 'form-mode', hidden: true },
       h('h2', { text: 'Submit your forecasts' }),
       h('p', { text: 'Forecasts for this challenge are collected in a Google Form. Fill it in once, and edit your response any time before the deadline.' }),
@@ -1070,7 +1073,8 @@ function applyFormState() {
   }
   const fm = formMode();
   for (const el of $('#v-forecasts').children) {
-    if (el.id === 'form-mode') el.hidden = !fm;
+    if (el.id === 'pm-banner') el.hidden = false;
+    else if (el.id === 'form-mode') el.hidden = !fm;
     else if (fm) el.hidden = true;
     else if (el.id !== 'lock-note') el.hidden = false;
   }
