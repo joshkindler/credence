@@ -1,13 +1,13 @@
 {
- "generatedAt": "2026-11-16T13:31:20.072Z",
+ "generatedAt": "2026-12-09T22:24:34.985Z",
  "docs": {
   "config/main": {
    "phase": "open",
    "deadline": "2027-01-01T00:01",
    "personalReporting": false,
    "crowdQids": [],
-   "formUrl": "https://docs.google.com/forms/u/0/d/e/1FAIpQLSctshXEtGVs3sMyZlyLXx9C-uDJE-e3PTI1zBUUv816jxjaag/formResponse",
-   "submitUrl": "https://script.google.com/macros/s/AKfycbxkh7RPN5wAK0nrH6GzCcndQTwBVN0oUSCOZNdCjeoANnZnyjitEKnQbXy_tJeyIW6s/exec"
+   "formUrl": "",
+   "submitUrl": "https://script.google.com/macros/s/AKfycbwpIAG_FjKZrCSId1-PvEQa487fhtLTStGp5DG9zhpTZd8m3NmgSIxg4jkmC65np__Q/exec"
   }
  }
 }
