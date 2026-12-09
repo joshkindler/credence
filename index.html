@@ -200,6 +200,10 @@ input:disabled, select:disabled { opacity: .6; }
 .sec-note { color: var(--ink-2); font-size: 13px; padding: 0 2px 8px; }
 .sec-body { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 0 16px; }
 .q { display: grid; grid-template-columns: 2.1rem minmax(0, 1fr) auto; grid-template-areas: "n t p" ". s s" ". o o"; gap: 4px 12px; padding: 14px 0; border-top: 1px solid var(--line); }
+.attest { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); font-size: 14px; line-height: 1.45; cursor: pointer; }
+.attest input { margin-top: 3px; width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
+.honor { margin: 0 0 18px; padding: 14px 16px; border-radius: var(--radius); border: 2px solid var(--brand); border-left-width: 8px; background: var(--warn-soft); color: var(--ink); font-size: 15px; line-height: 1.5; }
+.honor b { display: block; margin-bottom: 4px; color: var(--head); font-size: 17px; }
 .q:first-child { border-top: 0; }
 /* propositions no longer in contention: struck through, locked, tooltip on hover or focus */
 .q.closed { position: relative; opacity: .62; cursor: not-allowed; }
@@ -883,12 +887,18 @@ function submitCard() {
   const email = h('input', { type: 'email', id: 'sub-email', autocomplete: 'email', placeholder: 'you@university.edu', value: lsGet('credence-email') });
   email.addEventListener('input', () => lsSet('credence-email', email.value.trim()));
   const status = h('p', { class: 'small', id: 'sub-status', 'aria-live': 'polite', text: lsGet('credence-submitted') ? 'Last submitted ' + lsGet('credence-submitted') + '. Submit again to replace it.' : '' });
+  const attest = h('input', { type: 'checkbox', id: 'sub-attest' });
+  const goBtn = confirmBtn('Submit forecasts', 'Click again to submit', async () => { try { await doSubmit(); } finally { setTimeout(syncGo, 0); } }, 'btn primary');
+  const syncGo = () => { goBtn.disabled = !attest.checked; };
+  attest.addEventListener('change', syncGo); syncGo();
   return h('div', { class: 'card stack', id: 'submit-card', hidden: true },
     h('h2', { text: 'Submit your forecasts' }),
     h('p', { class: 'muted', id: 'sub-count' }),
     h('p', { text: 'Your email is used only to match your submission to you, and it is never shown on this site. Submitting again replaces your earlier submission.' }),
     h('div', { class: 'row' }, h('label', { for: 'sub-email', class: 'muted small', text: 'Your email' }), email),
-    h('div', { class: 'row' }, confirmBtn('Submit forecasts', 'Click again to submit', doSubmit, 'btn primary')),
+    h('label', { class: 'attest', for: 'sub-attest' }, attest,
+      h('span', { text: 'I made these forecasts on my own, without peeking at prediction markets or betting odds. Honor system!' })),
+    h('div', { class: 'row' }, goBtn),
     status);
 }
 function updateSubCount() {
@@ -902,6 +912,7 @@ async function doSubmit() {
   if (!name) return fail('Add your name at the top of the page first.');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Enter a valid email address.');
   if (!answeredCount()) return fail('Answer at least one statement first.');
+  if (!$('#sub-attest').checked) return fail('Please tick the box to confirm you didn’t check prediction markets :)');
   const url = httpsUrl(S.config.submitUrl);
   if (!url) return fail('Submissions aren’t set up on this site yet.');
   st.textContent = 'Submitting…';
@@ -1235,6 +1246,7 @@ function renderRules() {
     root.dataset.built = '1';
     const d = h('div', { class: 'card prose' });
     d.innerHTML = [
+      '<div class="honor" role="note"><b>Honor system: no checking prediction markets.</b> Please don’t look at Polymarket, Kalshi, Metaculus, PredictIt, betting odds or any other forecasting site or prediction market while you make your forecasts. It’s not enforceable, and that’s the point: it only works if everyone plays it straight, and looking it up takes the fun out of it. Use your own judgment.</div>',
       '<h2>How scoring works</h2>',
       '<p>Each question asks for a probability between 1% and 99% that the proposition resolves YES. Forecasts outside that range are clipped to the nearest bound. Every question needs a forecast; a missing forecast is scored as 50%.</p>',
       '<p>For each question, take the difference between your forecast (as a decimal) and the outcome (1 if YES, 0 if NO), and square it. Your <b>Brier score</b> is the average of those squared differences across all scored questions. <b>Lower is better.</b> 0 is perfect, and answering 50% on everything scores exactly 0.25, which is the benchmark for beating chance.</p>',
